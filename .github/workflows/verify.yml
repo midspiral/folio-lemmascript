@@ -10,6 +10,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+      - uses: dafny-lang/setup-dafny-action@v1
+        with:
+          dafny-version: '4.11.0'
+      # Dafny setup selects Node 16; select the application runtime afterward.
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -22,12 +26,6 @@ jobs:
           path: .tooling/LemmaScript
       - run: npm ci && npm run build
         working-directory: .tooling/LemmaScript
-      - uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: '8.0.x'
-      - uses: dafny-lang/setup-dafny-action@v1
-        with:
-          dafny-version: '4.11.0'
       - run: npm install --global @informalsystems/quint@0.32.0
       - run: npm run verify:all
         env:
