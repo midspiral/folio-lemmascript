@@ -12,7 +12,7 @@ Folio is a shared-checklist webapp for phone and laptop. It supports everyday li
 
 ## Sharing
 
-Anyone with a long, random edit link can view and edit that list without an account. Links are unlisted and transferable: possession grants access. The creator receives a separate private management link for whole-list deletion and rotating shared access. Rotation blocks future synchronization through the old link; it cannot erase downloaded copies. Display names provide attribution, not authenticated identity.
+Anyone with a long, random edit link can view and edit that list without an account. Links are unlisted and transferable: possession grants access. The creator receives a separate private management link for whole-list deletion and rotating shared access. Rotation blocks future synchronization through the old link; it cannot erase downloaded copies.
 
 ## Cloudflare hosting
 
@@ -34,14 +34,14 @@ The core is a state-based CRDT containing creation records, deletion markers, an
 - Every creation has a fresh identity. Removing an item preserves a deletion marker; stale snapshots and edits cannot revive that identity. Undoing removal creates a fresh item.
 - Causally later text or checkbox edits win. Concurrent edits use a deterministic order on Lamport counter and replica ID, without relying on wall-clock time.
 - Persist local changes and the operation counter atomically before reporting them saved. Recovery that cannot preserve identity/counter freshness must allocate a new replica identity.
-- Merge preserves creation and deletion evidence and selects the winning register values. Retain deletion markers in the first version.
+- Merge preserves creation and deletion evidence and selects the winning register values. Retain deletion markers in the first version. Cap each list at 300 records, including its title and deletion markers; a fresh copy resets this budget.
 
 ## Generated-contract verification
 
 Follow [Quintet's contract-generation approach](../quintet-lemmascript/BLOG.md): prove the code against its contracts, then check those contracts against the evolving system.
 
 1. **LemmaScript:** prove the production TypeScript merge and update functions for arbitrary finite states. Target exact membership and deletion semantics, register selection, invariant preservation, and merge associativity, commutativity, and idempotence.
-2. **Generated Quint:** emit types and pre/postcondition relations from those annotations. For structured merge results, supply a finite candidate-state domain filtered by the generated `merge_ensures` relation. Extend the emitter where necessary; unsupported required clauses must fail generation.
+2. **Generated Quint:** emit types and pre/postcondition relations from those annotations. For structured merge results, supply a finite candidate-state domain filtered by the generated `mergeCell_ensures` relation. Extend the emitter where necessary; unsupported required clauses must fail generation.
 3. **Protocol model:** model a few replicas, offline edits, delayed/duplicate snapshots, and crash/restart. Check operation-ID freshness, deletion preservation, the conflict policy, and agreement after complete synchronization. Check preconditions and nonempty allowed-result sets.
 4. **Runtime conformance:** replay Quint traces against the actual TypeScript core and sync shell. Use canonical states for comparison.
 

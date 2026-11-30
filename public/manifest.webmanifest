@@ -1,0 +1,18 @@
+{
+  "name": "Folio — Shared checklists",
+  "short_name": "Folio",
+  "description": "Everyday lists that travel with you.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8faf8",
+  "theme_color": "#194f42",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

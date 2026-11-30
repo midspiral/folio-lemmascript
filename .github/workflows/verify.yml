@@ -1,0 +1,42 @@
+name: Verify Folio
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/checkout@v6
+        with:
+          repository: midspiral/LemmaScript
+          ref: 64126b4f7dc1cc2c4ca10c23d718cfa9e4c5c85a
+          path: .tooling/LemmaScript
+      - run: npm ci && npm run build
+        working-directory: .tooling/LemmaScript
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - uses: dafny-lang/setup-dafny-action@v1
+        with:
+          dafny-version: '4.11.0'
+      - run: npm install --global @informalsystems/quint@0.32.0
+      - run: npm run verify:all
+        env:
+          LEMMASCRIPT_ROOT: ${{ github.workspace }}/.tooling/LemmaScript
+      - name: Check generated files are current
+        run: git diff --exit-code -- src/core.dfy.gen src/core.dfy src/core.contracts.qnt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-evidence
+          path: artifacts/
+          if-no-files-found: ignore
