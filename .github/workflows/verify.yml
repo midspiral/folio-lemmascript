@@ -22,14 +22,23 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: midspiral/LemmaScript
-          ref: e06ed911ad1ceea2ae9b81313d22d492db71a2c5
+          ref: quint
           path: .tooling/LemmaScript
       - run: npm ci && npm run build
         working-directory: .tooling/LemmaScript
+      - uses: actions/checkout@v6
+        with:
+          repository: midspiral/lemmascript-quint
+          ref: main
+          token: ${{ secrets.LEMMASCRIPT_QUINT_TOKEN }}
+          path: .tooling/lemmascript-quint
+      - run: npm ci && npm run build
+        working-directory: .tooling/lemmascript-quint
       - run: npm install --global @informalsystems/quint@0.32.0
       - run: npm run verify:all
         env:
           LEMMASCRIPT_ROOT: ${{ github.workspace }}/.tooling/LemmaScript
+          LEMMASCRIPT_QUINT_ROOT: ${{ github.workspace }}/.tooling/lemmascript-quint
       - name: Check generated files are current
         run: git diff --exit-code -- src/core.dfy.gen src/core.dfy src/core.contracts.qnt
       - uses: actions/upload-artifact@v4

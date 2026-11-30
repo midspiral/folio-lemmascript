@@ -12,12 +12,40 @@ module folio {
   pure def clockOf(xs: List[Cell]): int = xs.foldl(0, (n,c) => max2(n,max2(c.textClock,c.doneClock)))
   pure def deletions(xs: List[Cell]): Set[str] = xs.indices().filter(i => xs[i].deleted).map(i => xs[i].id)
 
-  // Enumerate only a finite result domain; all selection rules come from the generated contract.
-  pure def candidates(a: Cell,b: Cell): Set[Cell] =
-    Set(a,b).map(t => Set(a,b).map(d => Set(false,true).map(deleted =>
-      { id: a.id, deleted: deleted, text: t.text, textClock: t.textClock, textActor: t.textActor,
-        done: d.done, doneClock: d.doneClock, doneActor: d.doneActor }
-    )).flatten()).flatten().filter(res => mergeCell_ensures(a,b,res))
+  // Broad finite result domain: includes wrong item IDs, both deletion values,
+  // all register-pair combinations, AND independent single-field deviations for
+  // every text/done payload, clock, and actor field (<= 24 candidates, 10x faster
+  // than a full 2^8 Cartesian product while still exposing every single-clause
+  // omission in `mergeCell_ensures`).
+  pure def candidates(a: Cell, b: Cell): Set[Cell] = {
+    val bundled = Set("a", "b").map(id =>
+      Set(a, b).map(t =>
+        Set(a, b).map(d =>
+          Set(false, true).map(deleted =>
+            { id: id, deleted: deleted, text: t.text, textClock: t.textClock, textActor: t.textActor,
+              done: d.done, doneClock: d.doneClock, doneActor: d.doneActor }
+          )
+        ).flatten()
+      ).flatten()
+    ).flatten()
+    val base = bundled.filter(res => mergeCell_ensures(a, b, res))
+    val unbundled = Set(a, b).map(t =>
+      Set(a, b).map(d => {
+        val c = { id: a.id, deleted: a.deleted or b.deleted,
+          text: t.text, textClock: t.textClock, textActor: t.textActor,
+          done: d.done, doneClock: d.doneClock, doneActor: d.doneActor }
+        Set(
+          { ...c, text: a.text }, { ...c, text: b.text },
+          { ...c, textClock: a.textClock }, { ...c, textClock: b.textClock },
+          { ...c, textActor: a.textActor }, { ...c, textActor: b.textActor },
+          { ...c, done: a.done }, { ...c, done: b.done },
+          { ...c, doneClock: a.doneClock }, { ...c, doneClock: b.doneClock },
+          { ...c, doneActor: a.doneActor }, { ...c, doneActor: b.doneActor }
+        )
+      }).flatten()
+    ).flatten().filter(res => mergeCell_ensures(a, b, res))
+    base.union(unbundled)
+  }
 
   pure def merged(a: List[Cell],b: List[Cell]): Set[List[Cell]] =
     candidates(a[0],b[0]).map(x => candidates(a[1],b[1]).map(y => [x,y])).flatten()
@@ -127,10 +155,12 @@ module folio {
   val ContractDomain = pool.forall(a => pool.forall(b => 0.to(1).forall(i =>
     mergeCell_requires(a[i],b[i]) and compatible(a[i],b[i]) and candidates(a[i],b[i]).size()>0)))
   val Safety = ContractDomain
+    and state.server[0].id == "a" and state.server[1].id == "b"
     and state.serverRemoved.subseteq(deletions(state.server))
     and state.replicas.indices().forall(i => {
       val r = state.replicas[i]
-      r.removed.subseteq(deletions(r.durable))
+      r.durable[0].id == "a" and r.durable[1].id == "b"
+      and r.removed.subseteq(deletions(r.durable))
       and r.clock >= clockOf(r.durable)
       and (r.alive implies r.cells == r.durable)})
   val offlineEdit = state.offlineEdit

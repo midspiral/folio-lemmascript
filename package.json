@@ -16,6 +16,7 @@
     "quint:check": "node scripts/quint-check.mjs",
     "test:mbt": "tsx test/mbt.ts",
     "test:weak-contract": "node scripts/weak-contract.mjs",
+    "test:mutate": "node scripts/mutate.mjs",
     "verify:all": "npm test && npm run verify:core && npm run quint:check && npm run test:mbt && npm run test:weak-contract",
     "test:live": "tsx scripts/live-smoke.ts"
   },
