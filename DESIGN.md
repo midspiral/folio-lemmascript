@@ -14,9 +14,20 @@ Folio is a shared-checklist webapp for phone and laptop. It supports everyday li
 
 Anyone with a long, random edit link can view and edit that list without an account. Links are unlisted and transferable: possession grants access. The creator receives a separate private management link for whole-list deletion and rotating shared access. Rotation blocks future synchronization through the old link; it cannot erase downloaded copies. Display names provide attribution, not authenticated identity.
 
+## Cloudflare hosting
+
+Deploy as one Cloudflare Workers project using [React + Vite and the Cloudflare Vite plugin](https://developers.cloudflare.com/workers/framework-guides/web-apps/react/).
+
+- **Frontend:** Workers Static Assets serves the app with SPA fallback. Route `/api/*` to the Worker first so API and WebSocket requests reach the sync service.
+- **Persistence:** one [SQLite-backed Durable Object](https://developers.cloudflare.com/durable-objects/get-started/) per list stores merged state, access metadata, and whole-list deletion status. Import the same pure TypeScript core in the browser and object. Persist changes before acknowledging or broadcasting them.
+- **Live sync:** use [hibernating WebSockets](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) and full-state exchange on connection and edits. Restore state from storage after wakeup; revoke affected connections when access changes.
+- **Delivery:** commit `wrangler.jsonc` with the Durable Object binding and versioned SQLite class migrations. Provide `npm run dev` for local Workers development and `npm run deploy` for build plus `wrangler deploy`, after Cloudflare authentication. Keep deployment setup in the repository.
+
+LemmaScript, Dafny, and Quint run during development and CI; deployment contains the compiled application JavaScript.
+
 ## State and synchronization
 
-Use a TypeScript client with IndexedDB for local persistence and a small sync service that durably stores each list's merged state. Start with full-state synchronization on connection and after changes.
+Cache the app shell with a service worker and persist local list state in IndexedDB so previously opened lists remain usable offline.
 
 The core is a state-based CRDT containing creation records, deletion markers, and per-item text and checkbox registers:
 
@@ -39,5 +50,7 @@ The signature experiment weakens the merge contract's requirement to retain dele
 ## First milestone and proof boundary
 
 Build a usable two-browser demo: share a list, edit both copies offline, remove an item, reconnect with stale and duplicate snapshots, and reload. Include the contract-weakening counterexample.
+
+Require a deployment smoke test on Cloudflare covering shared-link loading, offline reload, cross-browser sync, access revocation, and persistence across Durable Object hibernation.
 
 Quint checks bounded protocol instances; LemmaScript proves the core's contracts for unbounded state sizes. Trace replay tests implementation conformance. Browser rendering, actual storage/network behavior, and access-token security remain outside the deductive proof.
