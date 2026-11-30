@@ -53,21 +53,21 @@ module core_contracts {
     ((res.doneActor == (if (stampGe(a.doneClock, a.doneActor, b.doneClock, b.doneActor)) a.doneActor else b.doneActor)))
 
   pure def changeText(c: Cell, text: str, clock: int, actor: int): Cell =
-    (if (c.deleted) c else { id: c.id, deleted: c.deleted, text: text, textClock: clock, textActor: actor, done: c.done, doneClock: c.doneClock, doneActor: c.doneActor })
+    (if (c.deleted) c else { ...c, text: text, textClock: clock, textActor: actor })
 
   pure def changeText_ensures(c: Cell, text: str, clock: int, actor: int, res: Cell): bool =
-    ((res == (if (c.deleted) c else { id: c.id, deleted: c.deleted, text: text, textClock: clock, textActor: actor, done: c.done, doneClock: c.doneClock, doneActor: c.doneActor })))
+    ((res == (if (c.deleted) c else { ...c, text: text, textClock: clock, textActor: actor })))
 
   pure def changeDone(c: Cell, done: bool, clock: int, actor: int): Cell =
-    (if (c.deleted) c else { id: c.id, deleted: c.deleted, text: c.text, textClock: c.textClock, textActor: c.textActor, done: done, doneClock: clock, doneActor: actor })
+    (if (c.deleted) c else { ...c, done: done, doneClock: clock, doneActor: actor })
 
   pure def changeDone_ensures(c: Cell, done: bool, clock: int, actor: int, res: Cell): bool =
-    ((res == (if (c.deleted) c else { id: c.id, deleted: c.deleted, text: c.text, textClock: c.textClock, textActor: c.textActor, done: done, doneClock: clock, doneActor: actor })))
+    ((res == (if (c.deleted) c else { ...c, done: done, doneClock: clock, doneActor: actor })))
 
   pure def deleteCell(c: Cell): Cell =
-    { id: c.id, deleted: true, text: c.text, textClock: c.textClock, textActor: c.textActor, done: c.done, doneClock: c.doneClock, doneActor: c.doneActor }
+    { ...c, deleted: true }
 
   pure def deleteCell_ensures(c: Cell, res: Cell): bool =
-    ((res == { id: c.id, deleted: true, text: c.text, textClock: c.textClock, textActor: c.textActor, done: c.done, doneClock: c.doneClock, doneActor: c.doneActor }))
+    ((res == { ...c, deleted: true }))
 
 }

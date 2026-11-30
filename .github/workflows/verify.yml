@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: midspiral/LemmaScript
-          ref: 64126b4f7dc1cc2c4ca10c23d718cfa9e4c5c85a
+          ref: e06ed911ad1ceea2ae9b81313d22d492db71a2c5
           path: .tooling/LemmaScript
       - run: npm ci && npm run build
         working-directory: .tooling/LemmaScript

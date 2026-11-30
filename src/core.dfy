@@ -106,7 +106,7 @@ function changeText(c: Cell, text: string, clock: int, actor: int): Cell
 }
 
 lemma changeText_ensures(c: Cell, text: string, clock: int, actor: int)
-  ensures (changeText(c, text, clock, actor) == (if c.deleted then c else Cell(c.id, c.deleted, text, clock, actor, c.done, c.doneClock, c.doneActor)))
+  ensures (changeText(c, text, clock, actor) == (if c.deleted then c else c.(text := text, textClock := clock, textActor := actor)))
 {
 }
 
@@ -119,7 +119,7 @@ function changeDone(c: Cell, done: bool, clock: int, actor: int): Cell
 }
 
 lemma changeDone_ensures(c: Cell, done: bool, clock: int, actor: int)
-  ensures (changeDone(c, done, clock, actor) == (if c.deleted then c else Cell(c.id, c.deleted, c.text, c.textClock, c.textActor, done, clock, actor)))
+  ensures (changeDone(c, done, clock, actor) == (if c.deleted then c else c.(done := done, doneClock := clock, doneActor := actor)))
 {
 }
 
@@ -129,6 +129,6 @@ function deleteCell(c: Cell): Cell
 }
 
 lemma deleteCell_ensures(c: Cell)
-  ensures (deleteCell(c) == Cell(c.id, true, c.text, c.textClock, c.textActor, c.done, c.doneClock, c.doneActor))
+  ensures (deleteCell(c) == c.(deleted := true))
 {
 }

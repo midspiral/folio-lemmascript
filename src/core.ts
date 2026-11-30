@@ -74,14 +74,14 @@ export function merge(a: Cell[], b: Cell[]): Cell[] {
 }
 
 export function changeText(c: Cell, text: string, clock: number, actor: bigint): Cell {
-  //@ ensures \result === (c.deleted ? c : { id: c.id, deleted: c.deleted, text: text, textClock: clock, textActor: actor, done: c.done, doneClock: c.doneClock, doneActor: c.doneActor })
+  //@ ensures \result === (c.deleted ? c : { ...c, text, textClock: clock, textActor: actor })
   return c.deleted ? c : { ...c, text, textClock: clock, textActor: actor };
 }
 export function changeDone(c: Cell, done: boolean, clock: number, actor: bigint): Cell {
-  //@ ensures \result === (c.deleted ? c : { id: c.id, deleted: c.deleted, text: c.text, textClock: c.textClock, textActor: c.textActor, done: done, doneClock: clock, doneActor: actor })
+  //@ ensures \result === (c.deleted ? c : { ...c, done, doneClock: clock, doneActor: actor })
   return c.deleted ? c : { ...c, done, doneClock: clock, doneActor: actor };
 }
 export function deleteCell(c: Cell): Cell {
-  //@ ensures \result === { id: c.id, deleted: true, text: c.text, textClock: c.textClock, textActor: c.textActor, done: c.done, doneClock: c.doneClock, doneActor: c.doneActor }
+  //@ ensures \result === { ...c, deleted: true }
   return { ...c, deleted: true };
 }
