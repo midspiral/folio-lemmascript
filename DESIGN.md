@@ -38,7 +38,7 @@ The core is a state-based CRDT containing creation records, deletion markers, an
 
 ## Generated-contract verification
 
-Follow [Quintet's contract-generation approach](../quintet-lemmascript/BLOG.md): prove the code against its contracts, then check those contracts against the evolving system.
+Follow [Quintet's contract-generation approach](https://github.com/midspiral/quintet-lemmascript/blob/main/BLOG.md): prove the code against its contracts, then check those contracts against the evolving system.
 
 1. **LemmaScript:** prove the production TypeScript merge and update functions for arbitrary finite states. Target exact membership and deletion semantics, register selection, invariant preservation, and merge associativity, commutativity, and idempotence.
 2. **Generated Quint:** emit types and pre/postcondition relations from those annotations. For structured merge results, supply a finite candidate-state domain filtered by the generated `mergeCell_ensures` relation. Extend the emitter where necessary; unsupported required clauses must fail generation.

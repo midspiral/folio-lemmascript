@@ -2,7 +2,7 @@
 
 An offline shared checklist for everyday plans. Create a list, send its edit link, and keep checking things off without an account. Opened lists and edits live in IndexedDB; a service worker keeps the app available offline. A separate management link rotates shared access or deletes a list.
 
-Try the deployed app: [Folio](https://folio-lemmascript.namin.workers.dev).
+Try the deployed app: [folio.lemmascript.app](https://folio.lemmascript.app/).
 
 ## Run and deploy
 
@@ -34,17 +34,18 @@ Read [DESIGN.md](DESIGN.md) for the app and [LS_LOG.md](LS_LOG.md) for the imple
 
 `src/core.ts` is production code with LemmaScript annotations. Its generated Quint contract constrains the protocol model's possible merge results. The app, Worker, and trace-replay harness use that same TypeScript implementation.
 
-Install [Dafny](https://github.com/dafny-lang/dafny) and Quint 0.32.0 on your PATH, then build the matching LemmaScript compiler:
+Install [Dafny](https://github.com/dafny-lang/dafny) and Quint 0.32.0 on your PATH, then build [LemmaScript](https://github.com/midspiral/LemmaScript) and [`lemmascript-quint`](https://github.com/midspiral/lemmascript-quint):
 
 ```sh
 git clone https://github.com/midspiral/LemmaScript.git ../LemmaScript
-git -C ../LemmaScript checkout 64126b4f7dc1cc2c4ca10c23d718cfa9e4c5c85a
 (cd ../LemmaScript && npm ci && npm run build)
+git clone https://github.com/midspiral/lemmascript-quint.git ../lemmascript-quint
+(cd ../lemmascript-quint && npm ci && npm run build)
 npm install --global @informalsystems/quint@0.32.0
 npm run verify:all
 ```
 
-If you already have LemmaScript elsewhere, set `LEMMASCRIPT_ROOT` to its root. CI uses Dafny 4.11.0.
+If your checkouts live elsewhere, set `LEMMASCRIPT_ROOT` and `LEMMASCRIPT_QUINT_ROOT`. CI uses Dafny 4.11.0.
 
 | Command | What it checks |
 | --- | --- |

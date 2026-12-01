@@ -4,7 +4,7 @@ Using LemmaScript and Quint together was worthwhile for Folio because it let me 
 
 This is my assessment of the implementation session, grounded in the artifacts we produced. [LS_LOG.md](LS_LOG.md) records the commands, results, and deployment details.
 
-The generated-contract approach from [Quintet’s BLOG.md](../quintet-lemmascript/BLOG.md) did carry over. The browser and Cloudflare Worker import the same [TypeScript core](src/core.ts). LemmaScript translates that code for Dafny verification and emits [Quint contract predicates](src/core.contracts.qnt) from its annotations. The handwritten [protocol model](specs/folio.qnt) chooses merge results that satisfy those predicates. I did not have to maintain a second implementation of the register-selection and deletion rules in Quint. The protocol actions and finite result domain still needed to be written manually.
+The generated-contract approach from [Quintet’s BLOG.md](https://github.com/midspiral/quintet-lemmascript/blob/main/BLOG.md) did carry over. The browser and Cloudflare Worker import the same [TypeScript core](src/core.ts). LemmaScript translates that code for Dafny verification and emits [Quint contract predicates](src/core.contracts.qnt) from its annotations. The handwritten [protocol model](specs/folio.qnt) chooses merge results that satisfy those predicates. I did not have to maintain a second implementation of the register-selection and deletion rules in Quint. The protocol actions and finite result domain still needed to be written manually.
 
 The most convincing experiment was deleting one annotation:
 
