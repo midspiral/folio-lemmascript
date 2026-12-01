@@ -48,10 +48,10 @@ If you already have LemmaScript elsewhere, set `LEMMASCRIPT_ROOT` to its root. C
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | Production build, merge properties, IndexedDB, offline shell, and real Worker integration |
+| `npm test` | Production build, merge properties, IndexedDB, offline shell, sync negative controls, and real Worker integration |
 | `npm run verify:core` | Generated Dafny contracts and unbounded collection proofs |
-| `npm run quint:check` | Generated contracts and 400 bounded protocol simulation traces |
-| `npm run test:mbt` | Replay 60 Quint traces against production update/merge code |
+| `npm run quint:check` | Generated contracts, 400 CRDT protocol traces (`specs/folio.qnt`), and 1,000 async sync/revocation traces (`specs/folio-sync.qnt`) |
+| `npm run test:mbt` | Replay 60 CRDT traces (`test/mbt.ts`) + 60 async traces against real `Sync` & `storage.ts` (`test/mbt-sync.ts`) |
 | `npm run test:weak-contract` | Remove one contract clause: Dafny succeeds, Quint finds resurrection |
 | `npm run verify:all` | All of the above |
 
