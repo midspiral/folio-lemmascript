@@ -1,12 +1,12 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
+import { resolveLsRoot, resolveLscCli, resolveLsqCli } from "./tooling.mjs";
 
-const lsRoot = resolve(process.env.LEMMASCRIPT_ROOT || process.env.LEMMASCRIPT || "../LemmaScript");
-const lscCli = resolve(lsRoot, "tools/dist/lsc.js");
-const lsqRoot = resolve(process.env.LEMMASCRIPT_QUINT_ROOT || "../lemmascript-quint");
-const lsqCli = resolve(lsqRoot, "dist/cli.js");
+const lsRoot = resolveLsRoot();
+const lscCli = resolveLscCli();
+const lsqCli = resolveLsqCli();
 
 const root = mkdtempSync(join(tmpdir(), "folio-weak-"));
 try {
