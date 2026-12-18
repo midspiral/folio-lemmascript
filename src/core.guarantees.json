@@ -12,7 +12,7 @@
     {
       "specId": "stampGe",
       "function": "stampGe",
-      "requirement": "Returns true if and only if (ac, aa) is greater than or equal to (bc, ba) lexicographically: ac > bc, or ac === bc and aa >= ba.",
+      "requirement": "Last-writer-wins timestamp order: compares logical clocks first and breaks ties by actor ID.",
       "spec": {
         "signature": "stampGe(ac: number, aa: bigint, bc: number, ba: bigint): boolean",
         "requires": [],
@@ -21,12 +21,12 @@
         ]
       },
       "status": "confirmed",
-      "backTranslation": "This function returns true exactly when the pair (ac, aa) is lexicographically greater than or equal to the pair (bc, ba), comparing the number fields first and, if those are equal, comparing the bigint fields."
+      "backTranslation": "This function returns true exactly when the pair (ac, aa) is lexicographically greater than or equal to the pair (bc, ba), comparing ac to bc first and using aa >= ba to break ties when ac === bc."
     },
     {
       "specId": "compatible",
       "function": "compatible",
-      "requirement": "Returns true if and only if matching (textClock, textActor) implies equal text and matching (doneClock, doneActor) implies equal done.",
+      "requirement": "Causal stamp consistency: two cells are compatible exactly when equal (clock, actor) stamps agree on the same text and done values.",
       "spec": {
         "signature": "compatible(a: Cell, b: Cell): boolean",
         "requires": [],
@@ -35,12 +35,12 @@
         ]
       },
       "status": "confirmed",
-      "backTranslation": "This function returns true exactly when both of the following hold: either the text stamps differ (different textClock or different textActor) or else the text values are equal; and either the done stamps differ (different doneClock or different doneActor) or else the done values are equal."
+      "backTranslation": "This function returns true exactly when, for the text fields, either the text timestamps differ or the text actors differ or the text values are equal, and simultaneously, for the done fields, either the done timestamps differ or the done actors differ or the done values are equal."
     },
     {
       "specId": "emptyCell",
       "function": "emptyCell",
-      "requirement": "Returns an initial non-deleted Cell with the given id, empty text, done false, and all clocks and actors set to 0 (0n for bigint actors).",
+      "requirement": "Initial cell state: non-deleted, empty text, not done, with zeroed clocks and actor IDs for the given id.",
       "spec": {
         "signature": "emptyCell(id: string): Cell",
         "requires": [],
@@ -49,12 +49,12 @@
         ]
       },
       "status": "confirmed",
-      "backTranslation": "This function returns exactly a cell record with the given id, deleted set to false, text set to the empty string, textClock set to 0, textActor set to 0n, done set to false, doneClock set to 0, and doneActor set to 0n."
+      "backTranslation": "This function returns exactly the Cell record with the given id, deleted set to false, text set to the empty string, textClock set to 0, textActor set to 0n, done set to false, doneClock set to 0, and doneActor set to 0n."
     },
     {
       "specId": "mergeCell",
       "function": "mergeCell",
-      "requirement": "Given two cells with the same id, returns a cell with that id, deleted equal to a.deleted || b.deleted, the text fields (text, textClock, textActor) selected from a if stampGe holds for a's text stamp over b's and from b otherwise, and the done fields (done, doneClock, doneActor) selected analogously by stampGe.",
+      "requirement": "CRDT cell merge: for two cells with the same id, deletion is monotonic (once deleted stays deleted) and text and done each adopt the value and stamp with the higher (clock, actor) order.",
       "spec": {
         "signature": "mergeCell(a: Cell, b: Cell): Cell",
         "requires": [
@@ -72,12 +72,12 @@
         ]
       },
       "status": "confirmed",
-      "backTranslation": "Given two cells with the same id, this function returns a cell whose id is that shared id; whose deleted field is the disjunction of the two deleted fields; whose text, textClock, and textActor are taken from a if a's text stamp is greater than or equal to b's text stamp according to stampGe, and otherwise from b; and whose done, doneClock, and doneActor are taken from a if a's done stamp is greater than or equal to b's done stamp according to stampGe, and otherwise from b."
+      "backTranslation": "Given two cells with the same id, this function returns a cell whose id is that shared id, whose deleted field is the disjunction of the inputs' deleted fields, whose text/textClock/textActor triple is taken entirely from a if a's text stamp is greater than or equal to b's according to stampGe and otherwise entirely from b, and whose done/doneClock/doneActor triple is taken entirely from a if a's done stamp is greater than or equal to b's according to stampGe and otherwise entirely from b."
     },
     {
       "specId": "changeText",
       "function": "changeText",
-      "requirement": "Returns c unchanged if c.deleted is true; otherwise returns a copy of c with text, textClock, and textActor updated to the given values.",
+      "requirement": "Tombstone-safe text edit: ignores changes on a deleted cell; otherwise updates text along with its clock and actor stamp.",
       "spec": {
         "signature": "changeText(c: Cell, text: string, clock: number, actor: bigint): Cell",
         "requires": [],
@@ -91,7 +91,7 @@
     {
       "specId": "changeDone",
       "function": "changeDone",
-      "requirement": "Returns c unchanged if c.deleted is true; otherwise returns a copy of c with done, doneClock, and doneActor updated to the given values.",
+      "requirement": "Tombstone-safe completion toggle: ignores changes on a deleted cell; otherwise updates done along with its clock and actor stamp.",
       "spec": {
         "signature": "changeDone(c: Cell, done: boolean, clock: number, actor: bigint): Cell",
         "requires": [],
@@ -105,7 +105,7 @@
     {
       "specId": "deleteCell",
       "function": "deleteCell",
-      "requirement": "Returns a copy of c with deleted set to true and all other fields unchanged.",
+      "requirement": "Marks a cell as deleted while preserving all of its other fields.",
       "spec": {
         "signature": "deleteCell(c: Cell): Cell",
         "requires": [],
