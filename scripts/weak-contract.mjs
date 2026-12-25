@@ -17,12 +17,33 @@ try {
   if (source.split(clause).length !== 2) throw new Error("Expected exactly one deletion-preservation contract.");
   writeFileSync(join(root, "src/core.ts"), source.replace(clause, ""));
   writeFileSync(join(root, "specs/folio.qnt"), readFileSync("specs/folio.qnt"));
+  const baselineContractsPath = join(root, "baseline.contracts.qnt");
+  execFileSync(
+    process.execPath,
+    [lsqCli, "check", "src/core.ts", "--candidates=mergeCell", "--out=" + baselineContractsPath],
+    {
+      stdio: "inherit",
+      env: { ...process.env, LEMMASCRIPT: lsRoot },
+    },
+  );
+  const baselineContracts = readFileSync(baselineContractsPath, "utf8");
+  const frozenMatch = baselineContracts.match(
+    /(  pure def mergeCell_universe\([\s\S]*?  pure def mergeCell_candidates\([\s\S]*?\n    [^\n]+\n)/,
+  );
+  if (!frozenMatch) throw new Error("Expected frozen mergeCell_universe / mergeCell_candidates in baseline contracts.");
+
   execFileSync(process.execPath, [lscCli, "check", "--backend=dafny", "src/core.ts"], { cwd: root, stdio: "inherit" });
   execFileSync(process.execPath, [lsqCli, "check", "src/core.ts"], {
     cwd: root,
     stdio: "inherit",
     env: { ...process.env, LEMMASCRIPT: lsRoot },
   });
+  const weakContractsPath = join(root, "src/core.contracts.qnt");
+  const weakContracts = readFileSync(weakContractsPath, "utf8");
+  const mergedContracts = weakContracts.replace(/\n\}\s*$/, "\n\n" + frozenMatch[1] + "\n}\n");
+  if (mergedContracts === weakContracts) throw new Error("Failed to inject frozen candidate helpers into weakened contracts.");
+  writeFileSync(weakContractsPath, mergedContracts);
+  execFileSync("quint", ["typecheck", "specs/folio.qnt"], { cwd: root, stdio: "inherit" });
   const trace = join(root, "counterexample.itf.json");
   const result = spawnSync(
     "quint",

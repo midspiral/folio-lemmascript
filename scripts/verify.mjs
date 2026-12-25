@@ -3,7 +3,7 @@ import { resolveLsRoot, resolveLscCli, resolveLsqCli } from "./tooling.mjs";
 
 const backend = process.argv[2] || "dafny";
 if (backend === "quint") {
-  execFileSync(process.execPath, [resolveLsqCli(), "check", "src/core.ts"], {
+  execFileSync(process.execPath, [resolveLsqCli(), "check", "src/core.ts", "--candidates=mergeCell"], {
     stdio: "inherit",
     env: { ...process.env, LEMMASCRIPT: resolveLsRoot() },
   });

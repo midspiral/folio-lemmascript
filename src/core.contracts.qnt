@@ -52,6 +52,37 @@ module core_contracts {
     ((res.doneClock == (if (stampGe(a.doneClock, a.doneActor, b.doneClock, b.doneActor)) a.doneClock else b.doneClock))) and
     ((res.doneActor == (if (stampGe(a.doneClock, a.doneActor, b.doneClock, b.doneActor)) a.doneActor else b.doneActor)))
 
+  // Finite candidate universe derived from mergeCell's LemmaScript contract
+  pure def mergeCell_universe(a: Cell, b: Cell): Set[Cell] = {
+    val _exact = {
+      id: a.id,
+      deleted: (a.deleted or b.deleted),
+      text: (if (stampGe(a.textClock, a.textActor, b.textClock, b.textActor)) a.text else b.text),
+      textClock: (if (stampGe(a.textClock, a.textActor, b.textClock, b.textActor)) a.textClock else b.textClock),
+      textActor: (if (stampGe(a.textClock, a.textActor, b.textClock, b.textActor)) a.textActor else b.textActor),
+      done: (if (stampGe(a.doneClock, a.doneActor, b.doneClock, b.doneActor)) a.done else b.done),
+      doneClock: (if (stampGe(a.doneClock, a.doneActor, b.doneClock, b.doneActor)) a.doneClock else b.doneClock),
+      doneActor: (if (stampGe(a.doneClock, a.doneActor, b.doneClock, b.doneActor)) a.doneActor else b.doneActor)
+    }
+    val _starts = Set(_exact, a, b)
+    _starts.union(
+      _starts.map(_b =>
+        Set(a.id, b.id, "", "__other__").map(_v => { ..._b, id: _v })
+          .union(Set(false, true).map(_v => { ..._b, deleted: _v }))
+          .union(Set(a.text, b.text, "", "__other__").map(_v => { ..._b, text: _v }))
+          .union(Set(a.textClock, b.textClock, 0, _b.textClock - 1, _b.textClock + 1).map(_v => { ..._b, textClock: _v }))
+          .union(Set(a.textActor, b.textActor, 0, _b.textActor - 1, _b.textActor + 1).map(_v => { ..._b, textActor: _v }))
+          .union(Set(false, true).map(_v => { ..._b, done: _v }))
+          .union(Set(a.doneClock, b.doneClock, 0, _b.doneClock - 1, _b.doneClock + 1).map(_v => { ..._b, doneClock: _v }))
+          .union(Set(a.doneActor, b.doneActor, 0, _b.doneActor - 1, _b.doneActor + 1).map(_v => { ..._b, doneActor: _v }))
+      ).flatten()
+    )
+  }
+
+  // Finite contract-filtered candidates for mergeCell
+  pure def mergeCell_candidates(a: Cell, b: Cell): Set[Cell] =
+    mergeCell_universe(a, b).filter(_r => mergeCell_ensures(a, b, _r))
+
   pure def changeText(c: Cell, text: str, clock: int, actor: int): Cell =
     (if (c.deleted) c else { ...c, text: text, textClock: clock, textActor: actor })
 
